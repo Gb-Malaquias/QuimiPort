@@ -1,386 +1,104 @@
-# QuimiPort
+# ⚗️ QuimiPort
 
-Sistema de gerenciamento de cargas químicas desenvolvido com foco no **registro, acompanhamento, segurança e controle do ciclo de vida de cargas químicas**.
+> Sistema para gerenciamento de cargas químicas em ambiente portuário.
 
-O projeto utiliza conceitos de **Domain Driven Design (DDD)** e uma arquitetura em camadas, buscando manter as regras de negócio organizadas, testáveis e independentes de detalhes de infraestrutura.
+O **QuimiPort** é uma proposta de sistema voltado para o gerenciamento e acompanhamento de cargas químicas, com foco no controle de informações, documentação, classificação de risco, inspeções e regras de segurança.
 
----
-
-## 📌 Sobre o Projeto
-
-O registro das cargas químicas pode ser realizado de forma manual ou descentralizada, o que pode resultar em problemas de segurança para os envolvidos na operação, dificuldade na validação das regras de segurança, falhas no gerenciamento das cargas e perda de informações durante o acompanhamento do status, da documentação e do histórico de cada carga.
-
-O **QuimiPort** tem como objetivo centralizar essas informações e fornecer mecanismos para controlar as principais etapas relacionadas às cargas químicas, desde seu registro até processos de documentação, inspeção, liberação, bloqueio e cancelamento.
+O projeto foi estruturado utilizando conceitos de **Domain-Driven Design (DDD)**, arquitetura em camadas e TypeScript, servindo como base técnica para a evolução futura da aplicação.
 
 ---
 
-## 🎯 Objetivo
+# 📚 Navegação
 
-O sistema busca:
-
-* Centralizar o registro de produtos e cargas químicas;
-* Controlar documentos relacionados às cargas;
-* Controlar a classificação de risco dos produtos;
-* Associar responsáveis técnicos às cargas;
-* Registrar e acompanhar inspeções;
-* Controlar o status das cargas;
-* Aplicar regras de segurança e negócio;
-* Impedir operações que violem as regras estabelecidas;
-* Registrar alterações importantes no histórico das cargas.
-
----
-
-## 👥 Usuários
-
-O sistema considera os seguintes usuários:
-
-* **Operador portuário**
-* **Responsável técnico**
-* **Gestor operacional**
-* **Administrador do sistema**
-* **Analista de documentação**
-
-Cada perfil possui responsabilidades específicas dentro da operação e deverá possuir permissões compatíveis com as operações que pode realizar.
+* [Contexto do Problema](#-contexto-do-problema)
+* [Objetivo](#-objetivo)
+* [Usuários do Sistema](#-usuários-do-sistema)
+* [Domínio](#-domínio)
+* [Modelagem com DDD](#-modelagem-com-domain-driven-design-ddd)
+* [Casos de Uso](#-casos-de-uso)
+* [Arquitetura](#️-arquitetura)
+* [Diagramas](#-diagramas)
+* [Qualidade de Software](#-qualidade-de-software)
+* [Decisões Arquiteturais](#-decisões-arquiteturais)
+* [Tecnologias e Conceitos](#-tecnologias-e-conceitos)
+* [Evolução do Projeto](#-evolução-do-projeto)
+* [Status do Projeto](#-status-do-projeto)
 
 ---
 
-## 🧪 Domínio
+# 📌 Contexto do Problema
 
-O domínio do QuimiPort é baseado no gerenciamento de **cargas químicas**, considerando informações relacionadas ao produto, quantidade, documentação, inspeção, armazenamento, responsáveis e status da carga.
+O gerenciamento de cargas químicas envolve informações relacionadas a produtos, documentação, classificação de risco, responsáveis técnicos, inspeções e movimentações.
 
-### Principais entidades
+Quando o registro dessas informações é realizado de forma manual ou descentralizada, podem ocorrer problemas como:
 
-#### Produto Químico
+* dificuldade na consulta de informações;
+* dispersão de dados;
+* falhas no acompanhamento do status das cargas;
+* dificuldade na validação das regras de segurança;
+* problemas relacionados à documentação;
+* risco de execução de operações incompatíveis com o estado da carga.
 
-Representa um produto químico e suas características.
-
-Principais atributos:
-
-* `id`
-* `nome`
-* `classeRisco`
-* `ativo`
-
-Um produto químico inativo não pode ser utilizado em novas cargas.
-
-#### Carga Química
-
-Representa uma carga química e controla seu ciclo de vida.
-
-Principais atributos:
-
-* `id`
-* `produto`
-* `quantidade`
-* `status`
-
-A carga deve possuir um produto válido, quantidade maior que zero, responsável técnico e documentação obrigatória antes de ser liberada.
-
-#### Responsável Técnico
-
-Responsável por avaliar tecnicamente a carga e autorizar ou não sua liberação conforme o resultado da inspeção e as regras de segurança.
-
-#### Documento da Carga
-
-Representa e controla a documentação obrigatória associada a uma carga.
-
-Principais atributos:
-
-* `id`
-* `numero`
-* `dataEmissao`
-* `dataValidade`
-* `status`
-
-Documentos vencidos não podem ser considerados válidos para a liberação da carga.
-
-#### Inspeção
-
-Representa uma inspeção realizada sobre uma carga.
-
-Principais atributos:
-
-* `id`
-* `data`
-* `resultado`
-* `observacoes`
-
-Uma inspeção deve possuir um resultado e não pode ser realizada em uma carga cancelada.
-
-#### Área de Armazenamento
-
-Representa o local destinado ao armazenamento das cargas químicas.
-
-Principais atributos:
-
-* `id`
-* `nome`
-* `capacidade`
-* `classificacaoRiscoArmazenamento`
-
-A área não pode ultrapassar sua capacidade máxima e deve ser compatível com a classificação de risco do produto químico.
+O **QuimiPort** foi proposto para centralizar essas informações e estabelecer regras para controlar o ciclo de vida de uma carga química.
 
 ---
 
-## 🔹 Objetos de Valor
+# 🎯 Objetivo
 
-O domínio utiliza objetos de valor para representar conceitos que possuem significado próprio e regras específicas.
+O objetivo do QuimiPort é fornecer uma base para o gerenciamento de cargas químicas em ambiente portuário.
 
-### ClasseRisco
+Entre as principais responsabilidades do sistema estão:
 
-Representa a classificação de risco associada a um produto químico.
-
-Possui:
-
-* classificação;
-* descrição.
-
-### Quantidade
-
-Representa a quantidade de material presente em uma carga.
-
-Possui:
-
-* `valor`
-* `unidade`
-
-A quantidade deve possuir valor maior que zero.
-
-Exemplo conceitual:
-
-```text
-Quantidade(100, "g")
-```
+* cadastrar produtos químicos;
+* registrar cargas químicas;
+* associar produtos às cargas;
+* controlar classificação de risco;
+* registrar documentação obrigatória;
+* definir responsáveis técnicos;
+* acompanhar o status das cargas;
+* realizar inspeções;
+* bloquear ou liberar cargas;
+* validar regras de segurança;
+* registrar eventos importantes no histórico.
 
 ---
 
-## 🔗 Agregado Principal
+# 👥 Usuários do Sistema
 
-O principal agregado do sistema é **CargaQuimica**, que atua como Aggregate Root.
+Os principais perfis envolvidos no sistema são:
 
-A escolha ocorre porque a carga concentra as principais regras relacionadas ao seu ciclo de vida.
-
-O agregado está relacionado a:
-
-* Documento da Carga;
-* Inspeção;
-* Histórico;
-* Quantidade.
-
-E mantém referências para:
-
-* Produto Químico;
-* Responsável Técnico;
-* Área de Armazenamento.
-
-### Regras protegidas pelo agregado
-
-* Uma carga deve possuir um produto químico associado;
-* O produto associado não pode estar inativo;
-* A quantidade da carga deve ser maior que zero;
-* Deve existir um responsável técnico adequado;
-* A documentação obrigatória deve estar preenchida e válida;
-* A carga deve passar por uma inspeção antes de ser liberada;
-* Uma carga bloqueada não pode entrar em movimentação;
-* Uma carga não pode ser liberada caso algum requisito obrigatório não tenha sido atendido;
-* Alterações importantes no status da carga devem ser registradas no histórico.
+| Usuário                      | Responsabilidade                                                              |
+| ---------------------------- | ----------------------------------------------------------------------------- |
+| **Operador Portuário**       | Participa das operações relacionadas às cargas químicas.                      |
+| **Responsável Técnico**      | Avalia tecnicamente cargas e autoriza operações conforme regras e permissões. |
+| **Analista de Documentação** | Atua nos processos relacionados à documentação das cargas.                    |
+| **Gestor Operacional**       | Acompanha e gerencia as operações relacionadas às cargas.                     |
+| **Administrador do Sistema** | Gerencia usuários, permissões e configurações administrativas.                |
 
 ---
 
-## ⚙️ Casos de Uso
+# 🌐 Domínio
 
-Os principais casos de uso planejados para o sistema são:
+O domínio do QuimiPort está relacionado ao gerenciamento do ciclo de vida de cargas químicas.
 
-### Produtos
+As principais informações controladas pelo sistema são:
 
-* Cadastrar produto químico;
-* Inativar produto químico.
-
-### Cargas
-
-* Registrar carga química;
-* Definir responsável técnico;
-* Atualizar status da carga;
-* Cancelar carga química.
-
-### Documentação
-
-* Enviar documentação da carga;
-* Validar documentação da carga.
-
-### Inspeção
-
-* Solicitar inspeção.
-
-### Operações
-
-* Liberar carga química;
-* Bloquear carga química.
-
-### Consultas
-
-* Consultar cargas por status;
-* Consultar histórico da carga.
+* produtos químicos;
+* cargas químicas;
+* documentos;
+* classificação de risco;
+* quantidade;
+* responsável técnico;
+* status da carga;
+* inspeções;
+* áreas de armazenamento;
+* histórico de eventos.
 
 ---
 
-## 🔒 Principais Regras de Negócio
+# 🧩 Modelagem com Domain-Driven Design (DDD)
 
-O QuimiPort deverá garantir que:
-
-* Uma carga não seja registrada sem produto químico;
-* Produtos químicos inativos não sejam utilizados em novas cargas;
-* A quantidade da carga seja maior que zero;
-* A carga possua classificação de risco;
-* A carga possua responsável técnico;
-* O responsável técnico possua permissão adequada;
-* Uma carga não seja liberada sem documentação obrigatória válida;
-* Documentos vencidos não sejam considerados válidos;
-* Uma carga somente seja liberada após inspeção com resultado favorável;
-* Cargas bloqueadas não entrem em movimentação;
-* Cargas canceladas não sejam liberadas;
-* Cargas canceladas não passem por novas inspeções;
-* Áreas de armazenamento não ultrapassem sua capacidade;
-* A área seja compatível com a classificação de risco da carga;
-* Alterações importantes no status sejam registradas no histórico.
-
----
-
-## 📁 Arquitetura
-
-O projeto utiliza uma **Arquitetura em Camadas**, dividida em quatro partes principais:
-
-```text
-src/
-├── domain/
-│   ├── entities/
-│   ├── value-objects/
-│   ├── repositories/
-│   └── exceptions/
-│
-├── application/
-│   ├── use-cases/
-│   └── dtos/
-│
-├── infrastructure/
-│   ├── database/
-│   ├── security/
-│   └── adapters/
-│
-└── presentation/
-    ├── controllers/
-    └── middlewares/
-```
-
-### Domain
-
-Núcleo da aplicação, contendo as entidades, objetos de valor, contratos de repositórios e exceções de domínio.
-
-A camada não deve possuir dependências de infraestrutura.
-
-### Application
-
-Responsável pela orquestração dos casos de uso e pela comunicação através de DTOs.
-
-### Infrastructure
-
-Responsável pelas implementações técnicas, como persistência, autenticação, autorização e integrações externas.
-
-### Presentation
-
-Responsável pelas portas de entrada da aplicação, como controllers e middlewares.
-
----
-
-## 💻 Tecnologias e Conceitos
-
-O projeto será desenvolvido utilizando **TypeScript** como linguagem principal.
-
-Entre os principais recursos e conceitos considerados estão:
-
-* TypeScript;
-* Tipagem estática;
-* Interfaces;
-* Classes;
-* Enums;
-* Funções puras;
-* Módulos ES6+;
-* `async/await`;
-* Generics;
-* Tratamento estruturado de erros;
-* Domain Driven Design;
-* Arquitetura em camadas.
-
----
-
-## 🧪 Qualidade de Software
-
-O planejamento de qualidade prioriza as regras que podem comprometer a segurança da operação caso sejam executadas incorretamente.
-
-Os principais tipos de testes considerados são:
-
-* **Testes unitários**
-* **Testes de integração**
-* **Testes de fluxo**
-* **Testes de validação**
-* **Testes de autorização**
-
-Os testes unitários terão como foco principalmente o domínio e os casos de uso, permitindo validar as regras de negócio sem depender de banco de dados ou serviços externos.
-
-Entre os cenários considerados estão:
-
-* Produtos ativos e inativos;
-* Documentação válida, incompleta e vencida;
-* Inspeções favoráveis e desfavoráveis;
-* Diferentes níveis de permissão;
-* Cargas liberadas, bloqueadas e canceladas;
-* Quantidades válidas e inválidas;
-* Áreas de armazenamento com capacidade disponível ou excedida.
-
----
-
-## 🛡️ Segurança e Confiabilidade
-
-Devido à natureza do domínio, o sistema deve priorizar a prevenção de operações inválidas ou não autorizadas.
-
-Entre os principais riscos considerados estão:
-
-* Acesso não autorizado às informações;
-* Liberação de cargas sem documentação;
-* Movimentação de cargas bloqueadas;
-* Utilização de produtos químicos inativos;
-* Cadastro de informações incorretas;
-* Permissões inadequadas;
-* Operações incompatíveis com a classificação de risco.
-
-As regras de negócio serão mantidas próximas ao domínio para evitar que diferentes partes da aplicação possam alterar o estado de uma carga de maneira inválida.
-
----
-
-## 🚀 Evolução do Projeto
-
-A arquitetura foi planejada para permitir a evolução do QuimiPort sem exigir alterações significativas nas regras centrais do domínio.
-
-Entre as possibilidades de evolução estão:
-
-* Backend baseado em API;
-* Frontend para interação com os usuários;
-* Aplicação mobile;
-* Integrações com APIs externas;
-* Persistência em banco de dados;
-* Geração automática de documentos;
-* Dashboard operacional;
-* Identificação de cargas por QR Code.
-
-Também existe a possibilidade de uma futura divisão em microsserviços caso o crescimento do sistema justifique essa decisão.
-
-A utilização de microsserviços, entretanto, não faz parte da arquitetura inicial, pois a complexidade atual do projeto não exige essa abordagem.
-
----
-
-## 📚 Domain Driven Design
-
-O QuimiPort utiliza conceitos de **Domain Driven Design (DDD)** para manter o foco nas regras e conceitos do domínio.
+A modelagem do projeto utiliza conceitos de **Domain-Driven Design** para manter as regras de negócio próximas aos elementos que representam o domínio.
 
 Os principais conceitos utilizados são:
 
@@ -388,16 +106,654 @@ Os principais conceitos utilizados são:
 * Objetos de Valor;
 * Agregados;
 * Aggregate Root;
-* Casos de Uso;
-* Regras de Negócio;
+* Regras de negócio;
+* Casos de uso;
 * Linguagem Ubíqua.
-
-A **Carga Química** foi definida como o principal Aggregate Root, concentrando as regras relacionadas ao ciclo de vida da carga.
 
 ---
 
-## 📌 Status do Projeto
+## 🏷️ Entidades
 
-Projeto acadêmico em desenvolvimento, atualmente estruturado a partir da definição do domínio, modelagem DDD, casos de uso, regras de negócio, arquitetura, planejamento de qualidade e decisões arquiteturais.
+### 🧪 Produto Químico
 
-As implementações de backend, frontend, mobile e demais evoluções serão realizadas nas próximas fases do projeto.
+Representa um produto químico e suas características.
+
+**Principais informações:**
+
+* identificador;
+* nome;
+* classificação de risco;
+* status de atividade.
+
+**Regras principais:**
+
+* não pode existir sem nome;
+* deve possuir classificação de risco;
+* quando inativo, não pode ser utilizado em novas cargas.
+
+---
+
+### 📦 Carga Química
+
+Representa uma carga química e concentra as principais regras relacionadas ao seu ciclo de vida.
+
+**Principais informações:**
+
+* identificador;
+* produto associado;
+* quantidade;
+* status.
+
+**Regras principais:**
+
+* deve possuir um produto químico associado;
+* o produto não pode estar inativo;
+* a quantidade deve ser maior que zero;
+* deve possuir responsável técnico;
+* não pode ser liberada sem documentação obrigatória válida.
+
+---
+
+### 👷 Responsável Técnico
+
+Representa o responsável pela avaliação técnica de uma carga.
+
+**Regras principais:**
+
+* deve estar cadastrado no sistema;
+* deve possuir nível de permissão adequado;
+* somente pode autorizar operações compatíveis com seu nível de permissão;
+* a liberação depende das condições e regras relacionadas à inspeção da carga.
+
+---
+
+### 📄 Documento da Carga
+
+Representa e controla a documentação associada a uma carga química.
+
+**Principais informações:**
+
+* identificador;
+* número;
+* data de emissão;
+* data de validade;
+* status.
+
+**Regras principais:**
+
+* deve estar associado a uma carga;
+* documentos obrigatórios devem possuir as informações necessárias;
+* documentos vencidos não podem ser considerados válidos para liberação.
+
+---
+
+### 🔍 Inspeção
+
+Representa uma inspeção realizada sobre uma carga química.
+
+**Principais informações:**
+
+* identificador;
+* data;
+* resultado;
+* observações.
+
+**Regras principais:**
+
+* somente pode ocorrer para uma carga existente;
+* deve possuir resultado;
+* não pode ser realizada em uma carga cancelada.
+
+---
+
+### 🏭 Área de Armazenamento
+
+Representa o local destinado ao armazenamento das cargas químicas.
+
+**Principais informações:**
+
+* identificador;
+* nome;
+* capacidade;
+* classificação de risco suportada.
+
+**Regras principais:**
+
+* deve possuir capacidade máxima definida;
+* não pode ultrapassar sua capacidade;
+* deve ser compatível com a classificação de risco do produto químico.
+
+---
+
+# 🔹 Objetos de Valor
+
+## ClasseRisco
+
+Representa a classificação de risco associada a um produto químico.
+
+Exemplo conceitual:
+
+```text
+ClasseRisco(numero, descricao)
+```
+
+---
+
+## Quantidade
+
+Representa a quantidade de material presente em uma carga.
+
+```text
+Quantidade(valor, unidade)
+```
+
+Exemplo:
+
+```text
+Quantidade(100, "g")
+```
+
+**Regra:**
+
+* o valor deve ser maior que zero.
+
+---
+
+# 🔗 Agregado Principal
+
+## Carga Química
+
+A **CargaQuimica** foi definida como o principal agregado do sistema.
+
+Ela concentra as principais regras relacionadas ao ciclo de vida de uma carga, incluindo:
+
+* documentação;
+* inspeção;
+* status;
+* bloqueio;
+* liberação;
+* histórico.
+
+### Entidades relacionadas
+
+* Documento da Carga;
+* Inspeção;
+* Histórico.
+
+### Objeto de Valor
+
+* Quantidade.
+
+### Referências
+
+* Produto Químico;
+* Responsável Técnico;
+* Área de Armazenamento.
+
+### Regras protegidas pelo agregado
+
+* uma carga deve possuir um produto químico associado;
+* o produto associado não pode estar inativo;
+* a quantidade deve ser maior que zero;
+* deve existir responsável técnico adequado;
+* a documentação obrigatória deve estar válida;
+* a carga deve passar por inspeção antes de ser liberada;
+* cargas bloqueadas não podem ser movimentadas;
+* cargas não podem ser liberadas caso requisitos obrigatórios não sejam atendidos;
+* alterações importantes devem ser registradas no histórico.
+
+---
+
+# ⚙️ Casos de Uso
+
+Os principais casos de uso planejados são:
+
+## Produtos
+
+* Cadastrar Produto Químico;
+* Inativar Produto Químico.
+
+## Cargas
+
+* Registrar Carga Química;
+* Definir Responsável Técnico;
+* Atualizar Status da Carga;
+* Cancelar Carga Química.
+
+## Documentação
+
+* Registrar Documentação;
+* Validar Documentação da Carga.
+
+## Inspeção
+
+* Solicitar Inspeção.
+
+## Operações
+
+* Liberar Carga Química;
+* Bloquear Carga Química.
+
+## Consultas
+
+* Consultar Cargas por Status;
+* Consultar Histórico da Carga.
+
+O diagrama de casos de uso também representa relações de `<<include>>` e `<<extend>>` entre processos dependentes e exceções de negócio.
+
+Entre as dependências principais:
+
+* a liberação da carga exige validação da documentação;
+* a liberação depende da inspeção;
+* a liberação exige responsável técnico;
+* alterações importantes no ciclo de vida devem gerar registros no histórico;
+* um produto inativo impede seu uso no registro de novas cargas.
+
+---
+
+# 🏗️ Arquitetura
+
+O projeto utiliza uma **Arquitetura em Camadas**, separando responsabilidades e reduzindo o acoplamento entre as partes da aplicação.
+
+```text
+
+src/
+├── domain/                 # Núcleo da aplicação (Sem dependências externas)
+│   ├── entities/           # Carga, ProdutoQuimico, Documento
+│   ├── value-objects/      # Quantidade, ClasseRisco, StatusCarga
+│   ├── repositories/       # Interfaces (contratos) dos repositórios
+│   └── exceptions/         # Erros de domínio (ex: CargaBloqueadaException)
+├── application/            # Casos de Uso (Orquestração)
+│   ├── use-cases/          # RegistrarCarga, LiberarCarga, ValidarDocumentacao
+│   └── dtos/               # Objetos de transferência de dados (Entrada/Saída)
+├── infrastructure/         # Implementações Técnicas (Evoluirá nas próximas fases)
+│   ├── database/           # Implementação dos repositórios (Prisma, TypeORM)
+│   ├── security/           # Autenticação e Autorização (RBAC)
+│   └── adapters/           # Integrações externas
+└── presentation/           # Portas de Entrada
+    ├── controllers/        # Controladores HTTP (REST/GraphQL)
+    └── middlewares/        # Validação de rotas e tratamento de erros globais 
+
+```
+
+---
+
+## 🧠 Domain
+
+Representa o núcleo da aplicação.
+
+Responsável por:
+
+* entidades;
+* objetos de valor;
+* agregados;
+* regras de negócio;
+* contratos de repositórios;
+* exceções de domínio.
+
+Essa camada não deve depender diretamente de tecnologias externas.
+
+---
+
+## ⚙️ Application
+
+Responsável pela execução e orquestração dos casos de uso.
+
+Exemplos:
+
+* Registrar Carga;
+* Liberar Carga;
+* Validar Documentação.
+
+Também concentra DTOs utilizados para comunicação entre operações.
+
+---
+
+## 🔧 Infrastructure
+
+Responsável pelos detalhes técnicos da aplicação.
+
+Possíveis responsabilidades:
+
+* persistência de dados;
+* implementação de repositórios;
+* autenticação;
+* autorização;
+* integrações externas.
+
+---
+
+## 🌐 Presentation
+
+Representa as portas de entrada da aplicação.
+
+Possíveis componentes:
+
+* controllers;
+* endpoints HTTP;
+* validação de requisições;
+* middlewares;
+* tratamento global de erros.
+
+---
+
+# 📊 Diagramas
+
+Os diagramas fazem parte da documentação técnica do projeto e ajudam a representar visualmente o domínio, os fluxos e a arquitetura planejada.
+
+## Diagrama de Domínio
+
+Representa os principais elementos do domínio e suas relações.
+
+Na modelagem, o **Documento da Carga** está agrupado ao agregado da **Carga Química**, enquanto os demais elementos são organizados considerando fronteiras de agregados independentes.
+
+
+
+
+
+```md
+![Diagrama de Domínio](docs/diagrams/diagrama-dominio.png)
+```
+
+---
+
+## Diagrama de Casos de Uso
+
+Representa os atores envolvidos e suas interações com as funcionalidades do sistema.
+
+Também demonstra relacionamentos de:
+
+* `<<include>>` — processos obrigatórios;
+* `<<extend>>` — exceções ou extensões do fluxo.
+
+> 📁 Caminho sugerido:
+>
+> `docs/diagrams/diagrama-casos-de-uso.png`
+
+```md
+![Diagrama de Casos de Uso](docs/diagrams/diagrama-casos-de-uso.png)
+```
+
+---
+
+## Fluxo de Status da Carga Química
+
+Representa o ciclo de vida da carga e suas transições de estado.
+
+O fluxo deve garantir que alterações de status respeitem as regras de negócio, impedindo transições inválidas.
+
+> 📁 Caminho sugerido:
+>
+> `docs/diagrams/fluxo-status-carga.png`
+
+```md
+![Fluxo de Status da Carga](docs/diagrams/fluxo-status-carga.png)
+```
+
+---
+
+## Diagrama de Arquitetura
+
+Representa a divisão da aplicação entre:
+
+* Domain;
+* Application;
+* Infrastructure;
+* Presentation.
+
+> 📁 Caminho sugerido:
+>
+> `docs/diagrams/diagrama-arquitetura.png`
+
+```md
+![Diagrama de Arquitetura](docs/diagrams/diagrama-arquitetura.png)
+```
+
+---
+
+# 🧪 Qualidade de Software
+
+O planejamento de qualidade prioriza as regras de negócio que podem comprometer a segurança da operação caso sejam executadas incorretamente.
+
+As principais regras que devem possuir cobertura de testes incluem:
+
+* não registrar carga sem produto;
+* não utilizar produto inativo;
+* exigir classificação de risco;
+* validar quantidade maior que zero;
+* exigir responsável técnico;
+* validar permissões;
+* impedir liberação sem documentação válida;
+* impedir uso de documentos vencidos;
+* exigir inspeção favorável;
+* impedir movimentação de cargas bloqueadas;
+* impedir liberação de cargas canceladas;
+* impedir inspeções em cargas canceladas;
+* impedir excesso de capacidade em áreas de armazenamento;
+* validar compatibilidade entre área e classificação de risco;
+* registrar alterações importantes no histórico.
+
+---
+
+## Tipos de Testes
+
+### Testes Unitários
+
+Validação isolada de:
+
+* entidades;
+* objetos de valor;
+* regras de negócio;
+* casos de uso.
+
+### Testes de Integração
+
+Validação da comunicação entre:
+
+* camadas;
+* casos de uso;
+* infraestrutura;
+* persistência;
+* futuras APIs.
+
+### Testes de Fluxo
+
+Validação do ciclo completo de uma carga.
+
+### Testes de Validação
+
+Garantia de que entradas inválidas sejam rejeitadas.
+
+### Testes de Autorização
+
+Validação das permissões necessárias para operações específicas.
+
+---
+
+# 💻 Tecnologias e Conceitos
+
+O projeto utiliza **TypeScript** como linguagem principal.
+
+Os principais conceitos considerados são:
+
+* Tipagem forte;
+* Interfaces;
+* Classes;
+* Enums;
+* Funções puras;
+* Módulos ES6+;
+* Async/Await;
+* Generics;
+* Tratamento estruturado de erros;
+* Domain-Driven Design;
+* Arquitetura em Camadas.
+
+---
+
+## Enums
+
+Enums poderão representar conjuntos limitados de valores, como o status da carga.
+
+Exemplo conceitual:
+
+```ts
+enum StatusCarga {
+  REGISTRADA = "REGISTRADA",
+  EM_INSPECAO = "EM_INSPECAO",
+  LIBERADA = "LIBERADA",
+  BLOQUEADA = "BLOQUEADA",
+  CANCELADA = "CANCELADA"
+}
+```
+
+As transições entre estados devem ser controladas pelas regras do domínio.
+
+---
+
+# 🏛️ Decisões Arquiteturais
+
+## Separação de Responsabilidades
+
+A separação entre domínio, aplicação, infraestrutura e apresentação permite que detalhes técnicos sejam alterados sem modificar diretamente as regras centrais do sistema.
+
+---
+
+## Regras de Negócio no Domínio
+
+As regras principais relacionadas às cargas químicas permanecem no domínio, especialmente no agregado `CargaQuimica`.
+
+Os casos de uso orquestram operações, enquanto o domínio garante que essas operações respeitem as regras estabelecidas.
+
+---
+
+## Utilização de TypeScript
+
+O TypeScript foi escolhido principalmente por:
+
+* tipagem estática;
+* maior segurança na manipulação de dados;
+* organização de entidades e interfaces;
+* facilidade na definição de contratos;
+* melhor manutenção durante a evolução do projeto.
+
+---
+
+## Evolução para Backend
+
+A arquitetura permite evoluir para uma API sem transferir regras de negócio para controllers ou infraestrutura.
+
+A camada de apresentação poderá fornecer endpoints, enquanto:
+
+* Application executa os casos de uso;
+* Domain aplica as regras;
+* Infrastructure fornece persistência e integrações.
+
+---
+
+## Evolução para Frontend
+
+Um frontend poderá consumir os casos de uso expostos por uma API.
+
+A separação entre interface e domínio permite evoluir a experiência do usuário sem alterar diretamente as regras centrais da aplicação.
+
+---
+
+## Evolução para Mobile
+
+A aplicação poderá futuramente possuir uma versão mobile utilizando os mesmos serviços expostos pelo backend.
+
+A lógica central continuará concentrada no backend e no domínio, evitando duplicação de regras entre diferentes plataformas.
+
+---
+
+## Possível Evolução para Microsserviços
+
+A arquitetura inicial não utiliza microsserviços, pois o nível atual de complexidade não exige essa abordagem.
+
+Caso o sistema cresça, responsabilidades poderão ser analisadas e separadas gradualmente conforme necessidades reais do domínio.
+
+---
+
+## Redução de Acoplamento
+
+O projeto busca evitar acoplamento excessivo através de:
+
+* interfaces e contratos;
+* separação em camadas;
+* dependência do domínio em abstrações;
+* módulos com responsabilidades específicas;
+* regras de negócio independentes de infraestrutura.
+
+---
+
+# 🚀 Evolução do Projeto
+
+Entre as possíveis evoluções planejadas estão:
+
+* implementação de backend;
+* criação de API;
+* persistência em banco de dados;
+* desenvolvimento de frontend;
+* versão mobile;
+* dashboard operacional;
+* integração com APIs externas;
+* geração automática de documentos;
+* identificação de cargas através de QR Code;
+* evolução da infraestrutura conforme o crescimento do sistema.
+
+---
+
+# 📁 Organização Sugerida do Repositório
+
+```text
+QuimiPort/
+│
+├── README.md
+│
+├── docs/
+│   ├── dominio/
+│   ├── casos-de-uso/
+│   ├── arquitetura/
+│   └── diagrams/
+│
+└── src/
+    ├── domain/
+    ├── application/
+    ├── infrastructure/
+    └── presentation/
+```
+
+---
+
+# 📌 Status do Projeto
+
+🚧 **Em desenvolvimento**
+
+Nesta fase, o projeto está focado na construção da base técnica da aplicação.
+
+A implementação de frontend, backend e persistência será realizada durante as próximas etapas de evolução do QuimiPort.
+
+---
+
+## 📖 Documentação
+
+A documentação técnica do projeto está organizada para apresentar:
+
+* entendimento do domínio;
+* linguagem e conceitos do negócio;
+* entidades;
+* objetos de valor;
+* agregados;
+* regras de negócio;
+* casos de uso;
+* arquitetura;
+* diagramas;
+* planejamento de qualidade;
+* decisões arquiteturais;
+* possibilidades de evolução.
+
+---
+
+<p align="center">
+  Desenvolvido como parte do Tech Challenge — QuimiPort ⚗️⚓
+</p>

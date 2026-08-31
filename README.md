@@ -445,9 +445,7 @@ Representa os principais elementos do domínio e suas relações.
 
 Na modelagem, o **Documento da Carga** está agrupado ao agregado da **Carga Química**, enquanto os demais elementos são organizados considerando fronteiras de agregados independentes.
 
-```md
 ![Diagrama de Domínio](docs/diagrams/Diagrama_de_dominio.png)
-```
 
 ---
 
@@ -460,10 +458,7 @@ Também demonstra relacionamentos de:
 * `<<include>>` — processos obrigatórios;
 * `<<extend>>` — exceções ou extensões do fluxo.
 
-
-```md
-![Diagrama de Casos de Uso](docs/diagrams/Diagrama_Caso-de-Uso.png)
-```
+![Diagrama de Casos de Uso](docs/diagrams/Diagrama_de_Caso_de_Uso.png)
 
 ---
 
@@ -473,9 +468,7 @@ Representa o ciclo de vida da carga e suas transições de estado.
 
 O fluxo deve garantir que alterações de status respeitem as regras de negócio, impedindo transições inválidas.
 
-```md
 ![Fluxo de Status da Carga](docs/diagrams/Fluxo_de_Status_de_Carga.png)
-```
 
 ---
 

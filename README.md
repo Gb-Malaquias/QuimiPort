@@ -664,28 +664,6 @@ Entre as possíveis evoluções planejadas estão:
 
 ---
 
-# 📁 Organização Sugerida do Repositório
-
-```text
-QuimiPort/
-│
-├── README.md
-│
-├── docs/
-│   ├── dominio/
-│   ├── casos-de-uso/
-│   ├── arquitetura/
-│   └── diagrams/
-│
-└── src/
-    ├── domain/
-    ├── application/
-    ├── infrastructure/
-    └── presentation/
-```
-
----
-
 # 📌 Status do Projeto
 
 🚧 **Em desenvolvimento**

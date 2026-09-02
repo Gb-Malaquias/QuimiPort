@@ -13,6 +13,7 @@ O projeto foi estruturado utilizando conceitos de **Domain-Driven Design (DDD)**
 * [Contexto do Problema](#-contexto-do-problema)
 * [Objetivo](#-objetivo)
 * [Usuários do Sistema](#-usuários-do-sistema)
+* [Linguagem Ubíqua](#-linguagem-ubíqua)
 * [Domínio](#-domínio)
 * [Modelagem com DDD](#-modelagem-com-domain-driven-design-ddd)
 * [Casos de Uso](#-casos-de-uso)
@@ -95,6 +96,33 @@ As principais informações controladas pelo sistema são:
 * histórico de eventos.
 
 ---
+
+# 🗣️ Linguagem Ubíqua
+
+A Linguagem Ubíqua do QuimiPort define os principais termos utilizados na comunicação entre o domínio do negócio, a documentação e a implementação do sistema.
+
+| Termo                        | Definição no domínio                                                                                                                           |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Produto Químico**          | Material químico que pode ser associado a uma carga e possui uma classificação de risco e estado ativo ou inativo.                             |
+| **Carga Química**            | Unidade de material químico registrada no sistema e submetida às regras de documentação, inspeção, armazenamento, liberação e bloqueio.        |
+| **Classe de Risco**          | Classificação que representa o nível ou tipo de risco associado a determinado produto químico.                                                 |
+| **Quantidade**               | Valor que representa a quantidade de produto presente na carga, acompanhado de sua unidade de medida.                                          |
+| **Responsável Técnico**      | Pessoa responsável por avaliar tecnicamente a carga e autorizar ou não sua liberação conforme as regras de segurança e seu nível de permissão. |
+| **Documento da Carga**       | Documento associado à carga química utilizado para comprovar e validar as informações necessárias para sua operação.                           |
+| **Inspeção**                 | Processo de verificação das condições e informações da carga para determinar se ela atende aos requisitos necessários para sua liberação.      |
+| **Área de Armazenamento**    | Local destinado ao armazenamento de uma carga química, com capacidade e classificação de risco compatíveis com o produto armazenado.           |
+| **Status da Carga**          | Estado atual da carga durante seu ciclo de vida, utilizado para determinar quais operações podem ser realizadas.                               |
+| **Carga Liberada**           | Carga que atendeu aos requisitos necessários e foi autorizada para continuar sua operação.                                                     |
+| **Carga Bloqueada**          | Carga que não pode continuar sua movimentação devido ao não atendimento de algum requisito ou condição de segurança.                           |
+| **Carga Cancelada**          | Carga que foi retirada do processo operacional e não pode continuar seu ciclo de vida.                                                         |
+| **Histórico**                | Registro das alterações e eventos importantes ocorridos durante o ciclo de vida da carga.                                                      |
+| **Documentação Obrigatória** | Conjunto de documentos necessários para que uma carga possa ser considerada apta para liberação.                                               |
+| **Produto Ativo**            | Produto químico que pode ser utilizado no registro de novas cargas.                                                                            |
+| **Produto Inativo**          | Produto químico que não pode ser associado a novas cargas.                                                                                     |
+| **Nível de Permissão**       | Nível de autorização necessário para que um responsável técnico possa realizar determinadas operações sobre uma carga.                         |
+| **Movimentação da Carga**    | Operação de deslocamento ou continuidade do processo operacional de uma carga.                                                                 |
+| **Liberação da Carga**       | Ação que autoriza a carga a continuar sua operação após o atendimento dos requisitos necessários.                                              |
+| **Bloqueio da Carga**        | Ação que impede a continuidade da movimentação ou operação de uma carga.                                                                       |
 
 # 🧩 Modelagem com Domain-Driven Design (DDD)
 
